@@ -1,5 +1,5 @@
-import { getJestProjectsAsync } from '@nx/jest';
+const { getJestProjectsAsync } = require('@nx/jest');
 
-export default {
+module.exports = {
   projects: getJestProjectsAsync(),
 };

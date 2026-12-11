@@ -6,28 +6,10 @@
   "tags": [],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "outputs": ["{options.outputPath}"],
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/webhooks"],
       "options": {
-        "outputPath": "dist/packages/webhooks",
-        "main": "packages/webhooks/src/index.ts",
-        "tsConfig": "packages/webhooks/tsconfig.lib.json",
-        "assets": ["packages/webhooks/*.md"]
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["packages/webhooks/**/*.ts"]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/packages/webhooks"],
-      "options": {
-        "jestConfig": "packages/webhooks/jest.config.ts",
-        "passWithNoTests": true
+        "command": "node tools/build-package.mjs webhooks"
       }
     }
   }

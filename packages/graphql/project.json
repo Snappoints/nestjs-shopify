@@ -7,28 +7,10 @@
   "implicitDependencies": ["auth", "core"],
   "targets": {
     "build": {
-      "executor": "@nx/js:tsc",
-      "outputs": ["{options.outputPath}"],
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/graphql"],
       "options": {
-        "outputPath": "dist/packages/graphql",
-        "main": "packages/graphql/src/index.ts",
-        "tsConfig": "packages/graphql/tsconfig.lib.json",
-        "assets": ["packages/graphql/*.md"]
-      }
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["packages/graphql/**/*.ts"]
-      }
-    },
-    "test": {
-      "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/packages/graphql"],
-      "options": {
-        "jestConfig": "packages/graphql/jest.config.ts",
-        "passWithNoTests": true
+        "command": "node tools/build-package.mjs graphql"
       }
     }
   }

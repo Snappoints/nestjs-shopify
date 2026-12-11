@@ -1,12 +1,13 @@
 {
   "name": "@nestjs-shopify/common",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "dependencies": {
     "tslib": "^2.3.0"
   },
   "peerDependencies": {
-    "@nestjs-shopify/core": "^5.0.0",
-    "@nestjs-shopify/express": "^2.0.0"
+    "@nestjs-shopify/core": "^6.0.0",
+    "@nestjs-shopify/express": "^3.0.0",
+    "@shopify/shopify-api": "^15.0.0"
   },
   "peerDependenciesMeta": {
     "@nestjs-shopify/core": {
@@ -14,6 +15,9 @@
     },
     "@nestjs-shopify/express": {
       "optional": true
+    },
+    "@shopify/shopify-api": {
+      "optional": false
     }
   },
   "type": "commonjs",

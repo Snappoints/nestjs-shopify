@@ -1,59 +1,84 @@
-name: Release
+name: Publish package release
 
+# Publishing a GitHub release with a tag such as core-v6.0.0 publishes that one
+# package as @snappoints/nestjs-shopify-core@6.0.0 to GitHub Packages.
+# See RELEASING.md.
 on:
-  push:
-    branches:
-      - main
+  release:
+    types: [published]
+
+permissions:
+  contents: read
 
 env:
-  NX_BRANCH: ${{ github.event.pull_request.head.ref }}
+  NX_DAEMON: 'false'
+  NX_NO_CLOUD: 'true'
 
 jobs:
-  release:
-    name: Release
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      filename: ${{ steps.pack.outputs.filename }}
     steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name }}
 
-      - name: Nx set SHAs
-        uses: nrwl/nx-set-shas@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/setup-node@v6
         with:
           node-version-file: '.node-version'
           cache: npm
 
-      - name: Install Dependencies
-        run: npm ci
+      - run: npm ci
 
-      - name: Build packages
-        run: npm run build
-
-      - name: Creating .npmrc
-        run: |
-          cat << EOF > "$HOME/.npmrc"
-            //registry.npmjs.org/:_authToken=$NPM_TOKEN
-          EOF
+      - name: Check the release tag
         env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node tools/release/snappoints-release.mjs inspect "$RELEASE_TAG"
 
-      - name: Modify workspace
-        run: sed -e 's|"packages\/|"dist\/packages\/|' package.json > package-new.json && mv package-new.json package.json
+      - run: npx nx run-many -t lint
 
-      - name: Debug workspace
-        run: cat package.json
+      - run: npx nx run-many -t test --ci
+        env:
+          NODE_OPTIONS: --experimental-vm-modules
 
-      - name: Run Changesets Release
-        id: changesets
-        uses: changesets/action@v1
+      - run: npx nx run-many -t build
+
+      - name: Install the packages as a consumer would
+        run: node tools/release/snappoints-release.mjs smoke
+
+      - name: Version, rename and pack the selected package
+        id: pack
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node tools/release/snappoints-release.mjs pack "$RELEASE_TAG" --github-output >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
         with:
-          # This expects you to have a script called release which does a build for your packages and calls changeset publish
-          publish: npm run release
-          commit: 'chore(): update packages for release'
+          name: release-package
+          path: artifacts/release/*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-package
+          path: artifacts/release
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@snappoints'
+
+      - name: Publish only the validated package archive
         env:
-          GITHUB_TOKEN: ${{ secrets.CHANGESETS_GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGE_FILE: ${{ needs.prepare.outputs.filename }}
+        run: npm publish "artifacts/release/$PACKAGE_FILE" --ignore-scripts

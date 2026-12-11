@@ -30,7 +30,10 @@ export abstract class ShopifyHttpAdapter<
     req: RequestType,
     res: ResponseType,
     expiring = false,
-  ) {
+    // Spelled out because TypeScript 7 cannot name the inferred type: Shopify
+    // does not export CallbackResponse. Its headers type is `any` there too.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ): Promise<{ headers: any; session: Session }> {
     return this.shopifyApi.auth.callback({
       rawRequest: this.getRawRequest(req),
       rawResponse: this.getRawResponse(res),

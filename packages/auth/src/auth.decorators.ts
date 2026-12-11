@@ -23,12 +23,11 @@ export const UseShopifyAuth = (mode = AccessMode.Online) =>
     ),
   );
 
-export const CurrentSession = createParamDecorator<
-  unknown,
-  ExecutionContext,
-  Session | undefined
->((_data: unknown, ctx: ExecutionContext) => {
-  const req = ctx.switchToHttp().getRequest<ShopifySessionRequest<unknown>>();
+// No type arguments: their number differs between NestJS 10/11 (3) and 12 (2).
+export const CurrentSession = createParamDecorator(
+  (_data: unknown, ctx: ExecutionContext): Session | undefined => {
+    const req = ctx.switchToHttp().getRequest<ShopifySessionRequest<unknown>>();
 
-  return req.shopifySession;
-});
+    return req.shopifySession;
+  },
+);

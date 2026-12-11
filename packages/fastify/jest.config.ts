@@ -1,5 +1,4 @@
-/* eslint-disable */
-export default {
+module.exports = {
   displayName: 'fastify',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',

@@ -1,5 +1,4 @@
-/* eslint-disable */
-export default {
+module.exports = {
   displayName: 'express',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',

@@ -38,7 +38,10 @@ jobs:
       - run: npm ci
       # TODO: re-enable when it stops erroring constantly about package.json
       # - run: npx nx format:check
-      - run: npx nx affected:test --ci --code-coverage
+      - run: npx nx affected:test --ci --coverage
+        env:
+          # NestJS 12 is ESM-only; Jest needs this to load it.
+          NODE_OPTIONS: --experimental-vm-modules
 
   build:
     runs-on: ubuntu-latest
@@ -56,3 +59,22 @@ jobs:
       - uses: nrwl/nx-set-shas@v4
       - run: npm ci
       - run: npx nx affected:build
+
+  # Build every package and install the renamed @snappoints archives into an
+  # empty project under their upstream names, on each supported Node version.
+  smoke:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+      - run: npx nx run-many -t build
+      - run: node tools/release/snappoints-release.mjs smoke

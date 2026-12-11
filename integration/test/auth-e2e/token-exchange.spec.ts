@@ -13,7 +13,7 @@ import {
   Shopify,
 } from '@shopify/shopify-api';
 import { SignJWT } from 'jose';
-import * as request from 'supertest';
+import request from 'supertest';
 import {
   FastifyAdapter,
   NestFastifyApplication,

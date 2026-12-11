@@ -1,5 +1,4 @@
-/* eslint-disable */
-export default {
+module.exports = {
   displayName: 'integration',
   preset: '../jest.preset.js',
   transform: {
@@ -11,5 +10,5 @@ export default {
     ],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  transformIgnorePatterns: ["node_modules/(?!jose)"],
+  coverageDirectory: '../coverage/integration',
 };

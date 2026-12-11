@@ -1,5 +1,4 @@
-/* eslint-disable */
-export default {
+module.exports = {
   displayName: 'webhooks',
   preset: '../../jest.preset.js',
   transform: {

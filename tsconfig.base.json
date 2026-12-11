@@ -4,7 +4,7 @@
     "rootDir": ".",
     "sourceMap": true,
     "declaration": false,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "importHelpers": true,
@@ -13,16 +13,18 @@
     "lib": ["es2019", "dom", "dom.iterable"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "baseUrl": ".",
     "paths": {
-      "@nestjs-shopify/auth": ["packages/auth/src/index.ts"],
-      "@nestjs-shopify/common": ["packages/common/src/index.ts"],
-      "@nestjs-shopify/core": ["packages/core/src/index.ts"],
-      "@nestjs-shopify/express": ["packages/express/src/index.ts"],
-      "@nestjs-shopify/fastify": ["packages/fastify/src/index.ts"],
-      "@nestjs-shopify/graphql": ["packages/graphql/src/index.ts"],
-      "@nestjs-shopify/webhooks": ["packages/webhooks/src/index.ts"]
-    }
+      "@nestjs-shopify/auth": ["./packages/auth/src/index.ts"],
+      "@nestjs-shopify/common": ["./packages/common/src/index.ts"],
+      "@nestjs-shopify/core": ["./packages/core/src/index.ts"],
+      "@nestjs-shopify/express": ["./packages/express/src/index.ts"],
+      "@nestjs-shopify/fastify": ["./packages/fastify/src/index.ts"],
+      "@nestjs-shopify/graphql": ["./packages/graphql/src/index.ts"],
+      "@nestjs-shopify/webhooks": ["./packages/webhooks/src/index.ts"]
+    },
+    "strict": false,
+    "noUncheckedSideEffectImports": false,
+    "types": ["*"]
   },
   "exclude": ["node_modules", "tmp"]
 }
